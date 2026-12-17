@@ -1,6 +1,13 @@
-def call(String Project, String ImageTag, String dockerhubuser){
-  withCredentials([usernamePassword(credentialsId: 'docker', passwordVariable: 'dockerhubpass', usernameVariable: 'dockerhubuser')]) {
-      sh "docker login -u ${dockerhubuser} -p ${dockerhubpass}"
-  }
-  sh "docker push ${dockerhubuser}/${Project}:${ImageTag}"
+
+def call(String Project, String ImageTag, String DockerHubUser) {
+    withCredentials([usernamePassword(
+        credentialsId: 'docker',
+        passwordVariable: 'dockerhubpass',
+        usernameVariable: 'credentialUser'
+    )]) {
+        sh '''
+            echo "$dockerhubpass" | docker login -u "$credentialUser" --password-stdin
+        '''
+    }
+    sh "docker push ${DockerHubUser}/${Project}:${ImageTag}"
 }
